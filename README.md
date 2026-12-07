@@ -1,31 +1,72 @@
+**Live application:** https://devbuddy.streamlit.app/
+
+Select a classroom case, enter an investigation request, and click **Run my buddy**.
+
 # DevBuddy — Inspect. Test. Understand.
 
-DevBuddy is a beginner-friendly, evidence-driven software investigation buddy. Its Bug Detective agent inspects a bundled Python classroom case, runs only that case's supplied tests, and explains what the returned evidence means. It does not execute visitor-provided code or modify classroom examples.
+DevBuddy is a beginner-friendly, evidence-driven software investigation buddy. Its Bug Detective agent inspects a bundled Python classroom case, runs its supplied tests, and explains the returned evidence. It does not execute visitor-provided code or modify classroom examples.
 
 ## Features
 
 - Streamlit interface with case selection, editable request, activity trace, evidence viewer, Reset, and saved replay controls.
-- One Gemini-powered agent chooses actions dynamically through a bounded JSON action protocol.
-- Integrates the supplied `inspect_case(case_id)` and `run_checks(case_id)` tools for `calculator`, `task_counter`, and optional `average`.
-- Enforces at most four tool executions and five model calls per investigation. Successful completion requires both inspection and actual test evidence.
-- Validates tool actions, selected cases, report fields, authoritative test metadata, and output excerpts.
-- Saved replay mode is clearly labeled and does not call the model or tools.
+- One Gemini-powered agent selects actions dynamically using a bounded JSON action protocol.
+- Direct integration with the supplied `inspect_case(case_id)` and `run_checks(case_id)` tools.
+- Required cases: `calculator` and `task_counter`; optional case: `average`.
+- Maximum four tool executions and five model calls per investigation.
+- Normal completion requires inspection and actual test evidence.
+- Validation of actions, case IDs, report fields, authoritative test metadata, and output excerpts.
+- Clearly labeled saved replay mode that does not invoke the model or tools.
 
 ## Architecture
 
-`app.py` provides the interface; `agent_controller.py` runs the model-selected action loop; `model_client.py` calls the official Gemini Developer API SDK; `action_validator.py` validates requested actions; `report_validator.py` classifies actual pytest output and validates reports; `replay_manager.py` stores and loads genuine replay records. `tools.py`, classroom source, requirements, and tests are supplied starter files and are left unchanged.
+| Component | Responsibility |
+|---|---|
+| `app.py` | Streamlit interface and investigation controls |
+| `agent_controller.py` | Model-selected action loop and execution limits |
+| `model_client.py` | Official Gemini Developer API SDK integration |
+| `action_validator.py` | Tool action and case validation |
+| `report_validator.py` | Pytest result classification and report validation |
+| `replay_manager.py` | Genuine saved investigation records |
+| `tools.py` | Original supplied inspection and testing tools |
+| `system_prompt.txt` | Agent instructions and evidence requirements |
+
+The supplied classroom programs, written requirements, tools, and tests are preserved. The application executes the tools; the model selects actions and interprets observations.
+
+### Agent investigation workflow
+
+```mermaid
+flowchart TD
+    A[Select case and enter request] --> B[Agent controller]
+    B --> C{Model-call budget available?}
+    C -->|No| X[Incomplete investigation or error]
+    C -->|Yes| D[Gemini selects action using current observations]
+    D -->|Tool request| E{Valid action and tool budget?}
+    E -->|Yes| F[Execute original supplied tool]
+    F --> G[Record actual observation]
+    G --> C
+    E -->|No| H[Reject action and record feedback]
+    H --> C
+    D -->|Final answer| I{Required evidence and report valid?}
+    I -->|Yes| J[Display evidence-based report]
+    I -->|No| H
+    D -->|Service failure| X
+```
+
+This diagram describes the intended bounded workflow, not a fixed sequence of model decisions.
 
 ## Repository structure
 
-- `sample_code/`, `tests/`: original supplied classroom examples and tests.
-- `agent_tests/`: separate tests for the DevBuddy application.
-- `evidence/`: captured original baseline and a pending evaluation worksheet.
+- `sample_code/`, `tests/`: original classroom examples and tests.
+- `agent_tests/`: separate DevBuddy application tests.
+- `evidence/`: original baseline and evaluation worksheet.
 - `docs/`: design, architecture, traceability, deployment, and implementation status.
-- `replays/`: created only when a user explicitly saves a completed live run.
+- `replays/`: genuine saved investigation records, created through explicit saving.
 
 ## Prerequisites and local installation
 
-Use Python 3.10 or later. The implementation was exercised in Python 3.13.7 with pytest 8.4.2, Streamlit 1.65.0, and google-genai 1.75.0; other Python versions have not been independently verified. From the project directory:
+Use Python 3.10 or later. The project owner's recorded environment is Python 3.13.7, pytest 8.4.2, Streamlit 1.65.0, and google-genai 1.75.0.
+
+From the application directory:
 
 ```powershell
 python -m venv .venv
@@ -35,16 +76,16 @@ python -m pip install -r requirements.txt
 
 ## Gemini configuration
 
-Set `GEMINI_API_KEY` and `GEMINI_MODEL` in the environment or local `.streamlit/secrets.toml`. An example is in `.streamlit/secrets.toml.example`; never commit an actual secrets file. DevBuddy deliberately assumes no model ID is currently available on the free tier: check the current Gemini Developer API model list and your account eligibility, then configure an eligible `GEMINI_MODEL`. The app does not enable paid billing or silently change providers.
-
-Example environment setup in PowerShell:
+Set `GEMINI_API_KEY` and `GEMINI_MODEL` using environment variables or `.streamlit/secrets.toml`. See `.streamlit/secrets.toml.example` for the configuration format. Never commit actual credentials.
 
 ```powershell
 $env:GEMINI_API_KEY = "your-key"
 $env:GEMINI_MODEL = "your-eligible-model-id"
 ```
 
-The app starts without credentials and gives a clear error when a live run is requested.
+Check the [official model documentation](https://ai.google.dev/gemini-api/docs/models) and [pricing](https://ai.google.dev/gemini-api/docs/pricing) for current free-tier eligibility.
+
+Record the exact model identifier used in successful live investigations in the evaluation worksheet. The app starts without credentials and reports a helpful error when live execution is requested.
 
 ## Run locally
 
@@ -52,11 +93,11 @@ The app starts without credentials and gives a clear error when a live run is re
 python -m streamlit run app.py
 ```
 
-Do not enter private information in investigation requests. Saving a replay is an explicit action and writes its trace and bundled tool observations as JSON under `replays/`.
+Choose a case, enter a request, and click **Run my buddy**. Review the activity trace, actual tool output, and final report. Use **Reset** before a fresh investigation. Do not enter private information.
 
-## Tests
+## Testing and verification
 
-Run the DevBuddy application tests separately:
+Run the application tests separately:
 
 ```powershell
 python -m pytest -q agent_tests
@@ -68,28 +109,57 @@ Run the original classroom tests separately:
 python -m pytest -q tests
 ```
 
-The original untouched baseline recorded in `evidence/baseline_results.json` is 11 passed and 2 failed: calculator fractional division and empty-list average. These are starter-program behaviors, not DevBuddy test failures. Do not change supplied classroom source or tests to hide them.
+### Original classroom baseline
+
+The recorded baseline in `evidence/baseline_results.json` is 11 passed and 2 failed. The intentional failures concern calculator fractional division and empty-list average. These are starter-program behaviors, not DevBuddy application failures. Do not change the original programs or tests to hide them.
+
+### Application verification
+
+Record the actual application test summary, test date, and model identifier in the evaluation evidence. No unverified test count is asserted here.
+
+| Evaluation scenario | Expected behavior |
+|---|---|
+| Calculator | Explain the actual failed requirement using inspection and test evidence. |
+| Task counter | Report passing supplied checks without inventing a defect. |
+| Changed request | Adapt the explanation while preserving actual evidence. |
+| Fresh session and Reset | Prevent previous case evidence from appearing in a new run. |
+| Service unavailable | Show a helpful error and an honestly labeled saved replay, not fabricated live success. |
+
+Record input/request, expected behavior, observed behavior, evidence, and pass/fail for each scenario. Assess one suggestion or explain a real limitation using the requirements. Complete peer feedback and document one resulting improvement.
 
 ## Deployment
 
-See [docs/deployment_guide.md](docs/deployment_guide.md). Streamlit Community Cloud deployment, a public URL, live model investigation, and signed-out testing have not been performed. The deployment owner must provide server-side Gemini credentials; the instructor and visitors should not need a key or login.
+Public application: <https://devbuddy.streamlit.app/>
+
+See `docs/deployment_guide.md` within the application directory for deployment details. The project owner reports that the live app works; signed-out public access has not been independently verified.
+
+Deploy `app.py` using Streamlit Community Cloud and configure Gemini credentials in server-side Secrets. Select a compatible Python version and make the application public. Verify a fresh investigation, Reset, and replay in a signed-out/private browser. The instructor should not need a login, API key, or local installation.
+
+Free hosting may sleep. Keep the app available through grading and for at least seven days after the due date, or until the instructor confirms grading is complete.
 
 ## Saved replay
 
-Only a completed live investigation can be saved, and the user must confirm that it contains no private information and explicitly click **Save this genuine run as a replay**. Replays retain the selected case, model identifier, trace, observations, report, and timestamp; the original request is excluded. Opening a replay is offline display only; it is not evidence of a fresh live run. Community Cloud local storage may be ephemeral; see deployment notes.
+Only a completed genuine live investigation can be saved. The user must confirm that it contains no private information and explicitly click **Save this genuine run as a replay**. The replay retains the case, model identifier, trace, observations, report, and timestamp; the original request is excluded.
+
+Replay mode is offline display only and must never be presented as a fresh live run. Hosted local storage may be ephemeral. For submission, save a genuine sanitized replay, bundle its JSON in the repository, and verify that the deployed app can load it after redeployment. This persistence check remains to be confirmed.
 
 ## Known limitations
 
-- LLM explanations are not guaranteed semantically correct even when their JSON and evidence references pass structural validation. Review actual tool output and complete the human evaluation worksheet.
-- A small supplied test set cannot prove general program correctness.
-- A replay stored on a hosted instance is not guaranteed to survive redeployment.
-- No live Gemini, public deployment, peer review, or classroom evaluation has been claimed.
+- Structural validation does not guarantee semantic correctness of model explanations. Review the actual evidence.
+- Passing a small supplied test suite does not prove general program correctness.
+- Free-tier model availability and quota can change.
+- Hosted replay files may not survive redeployment unless bundled or stored durably.
+- Public access, final application test counts, peer feedback, and classroom evaluation must be confirmed by actual checks.
 
 ## Troubleshooting
 
-- **Missing credentials:** configure `GEMINI_API_KEY` in the environment or Streamlit Secrets.
-- **Model unavailable or rate-limited:** verify the current `GEMINI_MODEL` ID and its availability/quota for the configured account; retry later.
-- **No replay listed:** a genuine live run must complete and then be explicitly saved.
-- **Original tests fail:** compare with the baseline record; the two intentional starter failures are described above.
+- **Missing credentials:** configure `GEMINI_API_KEY` and `GEMINI_MODEL` in environment variables or Streamlit Secrets.
+- **Model unavailable or rate-limited:** verify the model identifier, account eligibility, and quota; retry later without exceeding the investigation budget.
+- **No replay listed:** complete and explicitly save a genuine live run, or verify the bundled replay location.
+- **Original tests fail:** compare with the recorded baseline; intentional starter failures should remain visible.
 
-The required cases are `calculator` and `task_counter`. The `average` case is optional. Model access difficulties must be raised early; do not buy a subscription or claim a simulated/replayed answer is a live model response.
+## Submission evidence
+
+The final submission includes the public application URL, source repository, a report of no more than three pages, five evaluation records, model/version, an observation-based trace, classmate feedback and improvement, limitations and individual contributions, a two-minute backup recording, and a saved replay accessible in the deployed app.
+
+Do not submit credentials or claim that simulated or replayed output is a fresh live model response.
