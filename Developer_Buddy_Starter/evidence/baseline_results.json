@@ -1,0 +1,20 @@
+{
+  "command": "python -m pytest -q tests",
+  "exit_code": 1,
+  "passed": 11,
+  "failed": 2,
+  "failures": [
+    {
+      "test": "tests/test_average.py::test_average_of_empty_list",
+      "observed": "ZeroDivisionError: division by zero",
+      "requirement": "An empty list raises ValueError."
+    },
+    {
+      "test": "tests/test_calculator.py::test_fractional_division",
+      "observed": "divide(7, 2) returned 3 instead of 3.5",
+      "requirement": "Division returns the mathematical quotient, including fractional results."
+    }
+  ],
+  "task_counter": "3 passed",
+  "note": "Recorded from the untouched starter before implementation. Original source and tests remain unchanged."
+}
