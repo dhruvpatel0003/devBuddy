@@ -35,6 +35,7 @@ The supplied classroom programs, written requirements, tools, and tests are pres
 ### Agent investigation workflow
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "nodeSpacing": 40, "rankSpacing": 40}, "themeVariables": {"fontSize": "14px"}}}%%
 flowchart TD
     A[Select case and enter request] --> B[Agent controller]
     B --> C{Model-call budget available?}
