@@ -157,9 +157,3 @@ Replay mode is offline display only and must never be presented as a fresh live 
 - **Model unavailable or rate-limited:** verify the model identifier, account eligibility, and quota; retry later without exceeding the investigation budget.
 - **No replay listed:** complete and explicitly save a genuine live run, or verify the bundled replay location.
 - **Original tests fail:** compare with the recorded baseline; intentional starter failures should remain visible.
-
-## Submission evidence
-
-The final submission includes the public application URL, source repository, a report of no more than three pages, five evaluation records, model/version, an observation-based trace, classmate feedback and improvement, limitations and individual contributions, a two-minute backup recording, and a saved replay accessible in the deployed app.
-
-Do not submit credentials or claim that simulated or replayed output is a fresh live model response.
