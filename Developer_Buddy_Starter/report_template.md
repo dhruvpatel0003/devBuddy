@@ -4,7 +4,7 @@ Keep your completed report to three pages, excluding source code and the backup 
 
 ## Click-and-try details
 
-Public app URL:
+Public app URL: https://devbuddy.streamlit.app/ (user-provided; confirm signed-out access)
 What should the instructor click?
 Mode: live LLM / instructor-approved simulated planner
 Model/provider and model identifier:

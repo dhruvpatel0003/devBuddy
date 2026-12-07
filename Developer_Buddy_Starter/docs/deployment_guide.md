@@ -1,6 +1,12 @@
 # Streamlit Community Cloud deployment guide
 
-Deployment has not been performed. Complete the following steps only with the repository owner's authorization.
+## Current public app
+
+The user supplied this live app URL: <https://devbuddy.streamlit.app/>. The URL is recorded here as user-provided; signed-out access and current availability still need a separate check before marking those assignment checks complete.
+
+## Deployment and maintenance
+
+For any future deployment or redeployment, use the following steps only with the repository owner's authorization.
 
 1. Push the project to a repository the deployer is authorized to publish. Confirm no real `.streamlit/secrets.toml`, `.env`, or API key is tracked.
 2. In Streamlit Community Cloud, create an app from the repository, select the project root and `app.py` entry point, then deploy.
@@ -19,4 +25,4 @@ Deployment has not been performed. Complete the following steps only with the re
 
 ## Availability and authentication
 
-The app can start without credentials; live model calls then display a configuration error. The normal public demo is intended not to require instructor authentication or a visitor-supplied key. Availability and deployment status must not be claimed until the deployed URL has been tested by a signed-out reviewer.
+The app can start without credentials; live model calls then display a configuration error. The normal public demo is intended not to require instructor authentication or a visitor-supplied key. The public URL above has been supplied by the user; availability and signed-out access should be checked directly before claiming those checks passed.
