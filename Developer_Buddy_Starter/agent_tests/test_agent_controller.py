@@ -222,3 +222,4 @@ def test_model_service_failure_is_counted_and_reported_without_retry():
     assert state.status == "failed"
     assert state.model_calls == 1
     assert "unavailable" in state.error
+    assert state.trace[0]["elapsed_seconds"] >= 0

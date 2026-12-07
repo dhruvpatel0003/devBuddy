@@ -73,6 +73,30 @@ class GeminiModelClient:
                 raise ModelClientError(
                     "credentials", "Gemini rejected the configured credentials or model access."
                 ) from exc
+            if status == 404:
+                raise ModelClientError(
+                    "model_not_found",
+                    "Gemini could not find or access the configured model. Check GEMINI_MODEL for an exact model ID available to this API key.",
+                ) from exc
+            if status == 400:
+                raise ModelClientError(
+                    "invalid_request",
+                    "Gemini rejected the request for this model. Verify the model ID and its supported API features.",
+                ) from exc
+            if status in {408, 504}:
+                raise ModelClientError(
+                    "timeout", "Gemini did not respond before the request timed out."
+                ) from exc
+            if isinstance(status, int) and status >= 500:
+                raise ModelClientError(
+                    "service_unavailable",
+                    "Gemini is temporarily unavailable (HTTP {0}). Please try again later.".format(status),
+                ) from exc
+            if isinstance(status, int):
+                raise ModelClientError(
+                    "provider_error",
+                    "Gemini rejected the request (HTTP {0}). Check the model ID and API configuration.".format(status),
+                ) from exc
             raise ModelClientError(
                 "service_unavailable", "Gemini could not complete the request. Please try again later."
             ) from exc

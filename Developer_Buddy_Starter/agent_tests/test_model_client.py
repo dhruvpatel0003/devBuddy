@@ -30,7 +30,16 @@ def test_gemini_request_is_json_and_retries_are_disabled(monkeypatch):
 
 @pytest.mark.parametrize(
     "code,category",
-    [(429, "rate_limit"), (503, "service_unavailable")],
+    [
+        (400, "invalid_request"),
+        (401, "credentials"),
+        (403, "credentials"),
+        (404, "model_not_found"),
+        (408, "timeout"),
+        (429, "rate_limit"),
+        (503, "service_unavailable"),
+        (504, "timeout"),
+    ],
 )
 def test_provider_errors_are_mapped_without_exposing_provider_details(monkeypatch, code, category):
     from google.genai import errors

@@ -109,15 +109,17 @@ class AgentController:
                 "controller_feedback": feedback,
             }
             state.model_calls += 1
+            model_started = time.monotonic()
             try:
                 raw_action = self.model_client.select_action(self.system_prompt, context)
             except ModelClientError as exc:
+                model_elapsed = time.monotonic() - model_started
                 state.error = str(exc)
                 state.status = "failed"
                 state.trace.append(
                     self._trace_entry(
                         state, "model_request", "Select next action", "model",
-                        "failed", state.error, 0.0,
+                        "failed", state.error, model_elapsed,
                     )
                 )
                 break

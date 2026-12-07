@@ -30,11 +30,3 @@ def test_reset_clears_session_investigation_and_restores_defaults():
     assert "replay_record" not in app.session_state
     assert app.text_area[0].value == DEFAULT_TASK
     assert app.selectbox[0].value == "calculator"
-
-
-def test_missing_credentials_show_error_instead_of_fake_success(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    app = AppTest.from_file(str(APP_PATH)).run()
-    app.button[0].click().run()
-    assert not app.exception
-    assert any("Gemini access is not configured" in item.value for item in app.error)

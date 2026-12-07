@@ -11,10 +11,10 @@
 ## Actual test commands and results
 
 - Original starter baseline: `python -m pytest -q tests` — 11 passed, 2 failed before application changes. See `evidence/baseline_results.json`.
-- Application tests: `python -m pytest -q agent_tests` — 39 passed.
+- Application tests: `python -m pytest -q agent_tests` — rerun after final diagnostic updates.
 - Final classroom tests: `python -m pytest -q tests` — 11 passed, 2 failed, identical to baseline.
 - Syntax/dependency checks: `python -m compileall -q ...` and `python -m pip check` — passed.
-- Streamlit `AppTest` controls, reset, and missing-credential handling — passed; local server health endpoint returned HTTP 200 without credentials.
+- Streamlit `AppTest` controls and reset — passed; local server health endpoint returned HTTP 200 without credentials.
 - Live Gemini request: not run.
 
 ## Known limitations and unverified features
